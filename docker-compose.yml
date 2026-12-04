@@ -1,0 +1,100 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ai_xiaogou
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-change-me}
+    # 宿主机 3306 常被本地 MySQL 占用；容器网络内仍使用 mysql:3306。
+    ports: ["3307:3306"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./src/main/resources/sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_PASSWORD:-change-me}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mongodb:
+    image: mongo:7
+    ports: ["27017:27017"]
+    volumes: ["mongo-data:/data/db"]
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    # 本地 Compose 使用已通过 Maven 验证的 jar，避免容器内重复下载/编译 Maven。
+    # CI 仍使用 Dockerfile 从源码构建镜像。
+    build:
+      context: .
+      dockerfile: Dockerfile.runtime
+    environment:
+      MYSQL_URL: jdbc:mysql://mysql:3306/ai_xiaogou?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true
+      MYSQL_USERNAME: root
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change-me}
+      MONGODB_URI: mongodb://mongodb:27017/ai_xiaogou
+      AI_MEMORY_STORE: ${AI_MEMORY_STORE:-mongodb}
+      RAG_VECTOR_STORE: mongodb
+      RAG_EVALUATION_ENABLED: ${RAG_EVALUATION_ENABLED:-false}
+      FLYWAY_ENABLED: ${FLYWAY_ENABLED:-true}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:?set DASHSCOPE_API_KEY in .env}
+      DASHSCOPE_BASE_URL: ${DASHSCOPE_BASE_URL:-https://dashscope.aliyuncs.com/compatible-mode/v1}
+      DASHSCOPE_EMBEDDING_BASE_URL: ${DASHSCOPE_EMBEDDING_BASE_URL:-https://dashscope.aliyuncs.com/api/v1}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-text-embedding-v3}
+      RAG_EMBEDDING_CONFIG_VERSION: ${RAG_EMBEDDING_CONFIG_VERSION:-v1}
+      RAG_EMBEDDING_DIMENSION: ${RAG_EMBEDDING_DIMENSION:-1024}
+      RAG_EMBEDDING_COLLECTION: ${RAG_EMBEDDING_COLLECTION:-product_embeddings}
+      MQ_ENABLED: ${MQ_ENABLED:-true}
+    ports: ["8080:8080"]
+    depends_on:
+      mysql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  frontend:
+    build: ./frontend
+    ports: ["5173:80"]
+    depends_on: [backend]
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    ports: ["9090:9090"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    depends_on: [backend]
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports: ["3000:3000"]
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on: [prometheus]
+
+volumes:
+  mysql-data:
+  mongo-data:
+  prometheus-data:
+  grafana-data:

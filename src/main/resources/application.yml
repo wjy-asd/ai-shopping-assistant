@@ -1,0 +1,126 @@
+server:
+  port: 8080
+
+security:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+spring:
+  flyway:
+    enabled: ${FLYWAY_ENABLED:false}
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: ai-xiaogou
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${MYSQL_URL:jdbc:mysql://localhost:3306/ai_xiaogou?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: ${REDIS_TIMEOUT:500ms}
+    mongodb:
+      # 任务5 MongoDB 聊天记忆持久化（MongoDB 服务需启动）
+      uri: ${MONGODB_URI:mongodb://localhost:27017/ai_xiaogou}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
+          multiplier: 2
+          max-interval: 10s
+
+# LangChain4j 社区百炼接入：EmbeddingModel 由 starter 自动装配（RAG 向量化）
+langchain4j:
+  community:
+    dashscope:
+      embedding-model:
+        api-key: ${DASHSCOPE_API_KEY}
+        base-url: ${DASHSCOPE_EMBEDDING_BASE_URL:https://dashscope.aliyuncs.com/api/v1}
+        model-name: ${AI_EMBEDDING_MODEL:text-embedding-v3}
+
+  # 聊天、RAG 与购物 Agent 统一使用 qwen4-max；兼容模式已验证 Function Calling。
+  open-ai:
+    chat-model:
+      base-url: ${DASHSCOPE_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+      api-key: ${DASHSCOPE_API_KEY}
+      model-name: qwen4-max
+      timeout: ${AI_CHAT_TIMEOUT:60s}
+      max-tokens: ${AI_CHAT_MAX_TOKENS:2048}
+      temperature: ${AI_CHAT_TEMPERATURE:0.2}
+      max-retries: 0
+      parallel-tool-calls: false
+      log-requests: false
+      log-responses: false
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+
+# 聊天记忆存储选择：in-memory（不依赖外部服务）| mongodb（默认，MongoDB 聊天记忆持久化，MongoDB 服务需启动）
+ai:
+  memory:
+    store: ${AI_MEMORY_STORE:in-memory}
+  rag:
+    vector-store: ${RAG_VECTOR_STORE:in-memory}
+    # Hybrid RAG 的 no-answer 阈值；设为 0 可关闭拒答门槛，便于本地调试。
+    no-answer-threshold: ${RAG_NO_ANSWER_THRESHOLD:0.25}
+    embedding:
+      # 修改模型、向量参数或商品文本格式时提升版本，旧向量会按元数据安全重建。
+      config-version: ${RAG_EMBEDDING_CONFIG_VERSION:v1}
+      text-version: ${RAG_PRODUCT_TEXT_VERSION:product-text-v2}
+      dimension: ${RAG_EMBEDDING_DIMENSION:1024}
+      collection: ${RAG_EMBEDDING_COLLECTION:product_embeddings}
+    evaluation:
+      enabled: ${RAG_EVALUATION_ENABLED:false}
+
+mq:
+  enabled: ${MQ_ENABLED:false}
+  exchange: ${MQ_ORDER_EXCHANGE:aixiaogou.order.events}
+  queue: ${MQ_ORDER_QUEUE:aixiaogou.order.audit}
+  routing-key: ${MQ_ORDER_ROUTING_KEY:order.created}
+  outbox:
+    poll-ms: ${MQ_OUTBOX_POLL_MS:1000}
+    batch-size: ${MQ_OUTBOX_BATCH_SIZE:20}
+    lock-seconds: ${MQ_OUTBOX_LOCK_SECONDS:30}
+    confirm-timeout-ms: ${MQ_OUTBOX_CONFIRM_TIMEOUT_MS:5000}
+    max-retries: ${MQ_OUTBOX_MAX_RETRIES:5}
+
+logging:
+  level:
+    root: info
+
+management:
+  health:
+    rabbit:
+      enabled: ${MQ_ENABLED:false}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: never

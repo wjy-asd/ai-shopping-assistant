@@ -1,0 +1,24 @@
+{
+  "name": "ai-xiaogou-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test tests/*.test.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "axios": "^1.20.0",
+    "dompurify": "^3.4.17",
+    "element-plus": "^2.7.6",
+    "marked": "^18.1.1",
+    "vue": "^3.5.44",
+    "vue-router": "^4.4.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.5",
+    "vite": "^5.3.1"
+  }
+}

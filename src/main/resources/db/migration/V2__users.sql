@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS `app_user` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT, `username` VARCHAR(50) NOT NULL,
+  `display_name` VARCHAR(100) NOT NULL, `password_hash` VARCHAR(255) NOT NULL DEFAULT '',
+  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_user_username` (`username`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
