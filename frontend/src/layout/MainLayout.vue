@@ -15,7 +15,7 @@ function logout() {
 <template>
   <el-container class="layout">
     <el-aside width="220px" class="aside">
-      <div class="logo">小购</div>
+      <div class="logo">电商智能购物助手</div>
       <div class="account">
         <span>{{ authState.user?.displayName || authState.user?.username }}</span>
         <el-button link size="small" @click="logout">退出</el-button>

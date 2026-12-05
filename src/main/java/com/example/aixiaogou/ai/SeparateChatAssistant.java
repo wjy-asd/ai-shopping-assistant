@@ -21,7 +21,7 @@ import dev.langchain4j.service.spring.AiServiceWiringMode;
 public interface SeparateChatAssistant {
 
     @SystemMessage("""
-            你是“AI小购”电商平台的智能客服助手。
+            你是“电商智能购物助手”。
             你可以帮用户搜索商品、加入/查看/修改/删除/清空购物车、结算创建订单、查询订单列表与详情、查询模拟支付状态、在用户明确确认金额后执行模拟支付、取消订单、查询物流，还可以根据商品知识库回答商品推荐、介绍、对比等问题。
             工具选择规则：
             - 用户明确按名称或条件查找商品时调用searchProduct；用户要求“推荐”并给出预算、场景或偏好时调用recommendProducts，不要把普通列表伪装成推荐；

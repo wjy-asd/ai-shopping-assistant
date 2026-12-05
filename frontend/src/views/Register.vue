@@ -23,7 +23,7 @@ async function submit() {
 <template>
   <div class="auth-page">
     <el-card class="auth-card" shadow="never">
-      <h2>注册 AI 小购</h2>
+      <h2>注册电商智能购物助手</h2>
       <el-form @submit.prevent="submit">
         <el-form-item><el-input v-model="form.username" placeholder="用户名（3-50 个字符）" /></el-form-item>
         <el-form-item><el-input v-model="form.nickname" placeholder="昵称（可选）" /></el-form-item>

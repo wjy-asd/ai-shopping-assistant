@@ -42,7 +42,7 @@ import dev.langchain4j.rag.content.Content;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.rag.query.Query;
 
-/** AI 小购工具集。用户归属统一从 CurrentUserContext 读取。 */
+/** 电商智能购物助手工具集。用户归属统一从 CurrentUserContext 读取。 */
 @Component
 public class XiaoGouTools {
 

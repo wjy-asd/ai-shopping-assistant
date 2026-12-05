@@ -9,7 +9,7 @@ Set-Location $projectRoot
 Write-Host 'Checking Docker Engine...'
 docker version --format 'client={{.Client.Version}} server={{.Server.Version}}'
 
-Write-Host 'Starting AI XiaoGou services...'
+Write-Host 'Starting ecommerce shopping assistant services...'
 docker compose -p $ProjectName up -d mysql mongodb redis rabbitmq backend frontend prometheus grafana
 
 Write-Host 'Waiting for HTTP endpoints...'

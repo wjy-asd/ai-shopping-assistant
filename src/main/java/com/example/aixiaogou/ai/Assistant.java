@@ -16,6 +16,6 @@ import dev.langchain4j.service.spring.AiServiceWiringMode;
 public interface Assistant {
 
     /** 基础对话：直接调用大模型 */
-    @SystemMessage("你是“AI小购”电商平台的智能助手，请用中文简洁回答用户问题。")
+    @SystemMessage("你是“电商智能购物助手”，请用中文简洁回答用户问题。")
     String chat(@UserMessage String message);
 }

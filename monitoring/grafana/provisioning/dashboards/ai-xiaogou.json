@@ -14,7 +14,7 @@
   "tags": ["ai-xiaogou"],
   "templating": {"list": []},
   "time": {"from": "now-1h", "to": "now"},
-  "title": "AI XiaoGou Overview",
+  "title": "Ecommerce Shopping Assistant Overview",
   "uid": "ai-xiaogou-overview",
   "version": 1
 }

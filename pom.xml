@@ -9,7 +9,7 @@
     <artifactId>ai-xiaogou-backend</artifactId>
     <version>1.0.0</version>
     <name>ai-xiaogou-backend</name>
-    <description>AI小购 - 电商智能购物助手后端服务</description>
+    <description>电商智能购物助手后端服务</description>
 
     <properties>
         <!-- 项目统一使用 JDK 21；Docker、CI 和本地 Maven 保持一致 -->

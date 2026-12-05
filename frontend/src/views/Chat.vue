@@ -152,7 +152,7 @@ onMounted(() => {
       <div ref="chatBodyRef" class="chat-body">
         <el-empty
           v-if="chatState.messages.length === 0"
-          description="您好，我是AI小购智能客服，可以帮你找商品、加入购物车、查物流、推荐商品～"
+          description="您好，我是电商智能购物助手，可以帮你找商品、加入购物车、查物流和推荐商品。"
         />
         <div v-for="(msg, index) in chatState.messages" :key="index" class="message-row" :class="msg.role">
           <div v-if="msg.role === 'assistant'" class="message-bubble assistant-markdown" v-html="renderAssistantMessage(msg.content)"></div>

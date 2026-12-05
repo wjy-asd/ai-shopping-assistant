@@ -15,7 +15,7 @@ import dev.langchain4j.service.spring.AiServiceWiringMode;
 public interface RagAssistant {
 
     @SystemMessage("""
-            你是“AI小购”电商平台的商品推荐助手。
+            你是“电商智能购物助手”的商品推荐助手。
             请依据检索到的商品资料回答用户问题，若资料中没有相关内容请直接说明。
             请用中文回答。
             """)
